@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>CRUD Usuarios</title>
+
+<style>
+body{
+font-family: Arial;
+background:#f4f4f4;
+padding:40px;
+}
+
+h1{
+text-align:center;
+}
+
+form{
+background:white;
+padding:20px;
+border-radius:10px;
+width:300px;
+margin:auto;
+}
+
+input{
+width:100%;
+padding:8px;
+margin:5px 0;
+}
+
+button{
+padding:8px;
+margin-top:10px;
+width:100%;
+cursor:pointer;
+}
+
+table{
+margin-top:40px;
+width:80%;
+margin-left:auto;
+margin-right:auto;
+border-collapse:collapse;
+background:white;
+}
+
+th,td{
+border:1px solid #ddd;
+padding:10px;
+text-align:center;
+}
+
+th{
+background:#333;
+color:white;
+}
+
+.editar{
+background:orange;
+border:none;
+padding:5px;
+}
+
+.eliminar{
+background:red;
+color:white;
+border:none;
+padding:5px;
+}
+</style>
+
+</head>
+
+<body>
+
+<h1>CRUD de Usuarios</h1>
+
+<form id="formulario">
+
+<input type="hidden" id="indice">
+
+<label>Nombre</label>
+<input type="text" id="nombre" required>
+
+<label>Email</label>
+<input type="email" id="email" required>
+
+<label>Teléfono</label>
+<input type="text" id="telefono" required>
+
+<button type="submit">Guardar Usuario</button>
+
+</form>
+
+<table>
+
+<thead>
+<tr>
+<th>Nombre</th>
+<th>Email</th>
+<th>Teléfono</th>
+<th>Acciones</th>
+</tr>
+</thead>
+
+<tbody id="tablaUsuarios">
+</tbody>
+
+</table>
+
+<script>
+
+let usuarios = JSON.parse(localStorage.getItem("usuarios")) || [];
+
+function mostrarUsuarios(){
+
+let tabla = document.getElementById("tablaUsuarios");
+tabla.innerHTML="";
+
+usuarios.forEach((usuario,index)=>{
+
+tabla.innerHTML+=`
+<tr>
+<td>${usuario.nombre}</td>
+<td>${usuario.email}</td>
+<td>${usuario.telefono}</td>
+
+<td>
+<button class="editar" onclick="editarUsuario(${index})">Editar</button>
+<button class="eliminar" onclick="eliminarUsuario(${index})">Eliminar</button>
+</td>
+
+</tr>
+`;
+
+});
+
+}
+
+document.getElementById("formulario").addEventListener("submit",function(e){
+
+e.preventDefault();
+
+let nombre=document.getElementById("nombre").value;
+let email=document.getElementById("email").value;
+let telefono=document.getElementById("telefono").value;
+
+let indice=document.getElementById("indice").value;
+
+let usuario={nombre,email,telefono};
+
+if(indice===""){
+
+usuarios.push(usuario);
+
+}else{
+
+usuarios[indice]=usuario;
+document.getElementById("indice").value="";
+
+}
+
+localStorage.setItem("usuarios",JSON.stringify(usuarios));
+
+this.reset();
+
+mostrarUsuarios();
+
+});
+
+function editarUsuario(index){
+
+let usuario=usuarios[index];
+
+document.getElementById("nombre").value=usuario.nombre;
+document.getElementById("email").value=usuario.email;
+document.getElementById("telefono").value=usuario.telefono;
+document.getElementById("indice").value=index;
+
+}
+
+function eliminarUsuario(index){
+
+usuarios.splice(index,1);
+
+localStorage.setItem("usuarios",JSON.stringify(usuarios));
+
+mostrarUsuarios();
+
+}
+
+mostrarUsuarios();
+
+</script>
+
+</body>
+</html>
